@@ -1,34 +1,39 @@
+
 name: Build iOS Target
 
 on:
   push:
-    branches: [ "main", "master" ]
+    branches: [main, master]
   pull_request:
-    branches: [ "main", "master" ]
+    branches: [main, master]
+
+permissions:
+  contents: read
 
 jobs:
   build:
     name: Build for iOS (aarch64-apple-ios)
-    runs-on: macos-latest
+    runs-on: macos-15
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Rust toolchain
+      - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-apple-ios
 
-      - name: Build release target
-        run: cargo build --release --target aarch64-apple-ios
+      - name: Build release
         working-directory: iOS
+        run: cargo build --release --target aarch64-apple-ios
 
-      - name: Upload built library
+      - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: ios-release-artifact
           path: |
-            iOS/target/aarch64-apple-ios/release/*.dylib
             iOS/target/aarch64-apple-ios/release/*.a
+            iOS/target/aarch64-apple-ios/release/*.dylib
           if-no-files-found: warn
