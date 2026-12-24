@@ -102,7 +102,33 @@ unsafe extern "C" fn can_init_with_request(_cls: *mut Class, _cmd: Sel, request:
     if cstr.is_null() { return false; }
 
     let url_str = unsafe { std::ffi::CStr::from_ptr(cstr).to_string_lossy() };
-    const EPIC_DOMAINS: [&str; 6] = [
+    if url_str.starts_with(BACKEND_URL) {
+        return false;
+    }
+
+    const ASSET_PATHS: [&str; 4] = [
+        "/launcher/api/public/assets",
+        "/launcher/api/public/distributionpoints",
+        "/Builds/Fortnite/Content/CloudDir",
+        "/Builds/Fortnite/Content/Paks",
+    ];
+    let is_asset_path = ASSET_PATHS.iter().any(|path| url_str.contains(path));
+    let is_content_host = url_str.contains("epicgames.com")
+        || url_str.contains("epicgames.net")
+        || url_str.contains("epicgames-download")
+        || (url_str.contains("akamaized.net") && url_str.contains("epicgames"));
+    let is_download_host = url_str.contains("download.epicgames.com")
+        || (url_str.contains("download") && url_str.contains("epicgames.com"))
+        || url_str.contains("epicgames-download");
+
+    if (is_asset_path && is_content_host) || is_download_host {
+        return true;
+    }
+
+    const EPIC_DOMAINS: [&str; 9] = [
+        "epicgames.com",
+        "fortnite.com",
+        "unrealengine.com",
         "game-social.epicgames.com",
         "ol.epicgames.com",
         "ol.epicgames.net",
